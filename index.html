@@ -67,6 +67,13 @@
     opacity: 0;
     transform: translateX(-60px);
   }
+  .slide.next {
+    opacity: 0;
+    transform: translateX(60px);
+  }
+  .slide.no-transition {
+    transition: none;
+  }
 
   /* === NAVIGATION === */
   .nav-bar {
@@ -783,13 +790,28 @@
 
   function goToSlide(index) {
     if (index < 0 || index >= total || index === current) return;
+    const goingForward = index > current;
     const prev = current;
+
+    // Exit old slide
     slides[prev].classList.remove('active');
-    slides[prev].classList.add(index > prev ? 'prev' : '');
-    setTimeout(() => slides[prev].classList.remove('prev'), 500);
+    slides[prev].classList.add(goingForward ? 'prev' : 'next');
+    setTimeout(() => {
+      slides[prev].classList.remove('prev', 'next');
+    }, 500);
+
+    // Pre-position new slide off-screen (no animation), then animate in
+    slides[index].classList.add('no-transition');
+    slides[index].className = 'slide ' + (goingForward ? 'next' : 'prev');
+    // Force reflow
+    slides[index].offsetHeight;
+    slides[index].classList.remove('no-transition');
 
     current = index;
-    slides[current].className = 'slide active';
+    // Animate in
+    requestAnimationFrame(() => {
+      slides[current].className = 'slide active';
+    });
 
     // Update dots
     document.querySelectorAll('.dot').forEach((d, i) => {
