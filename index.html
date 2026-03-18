@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Báo cáo Tiến độ App 247 — 18/03/2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #f8fafc;
+    --bg-secondary: #f1f5f9;
+    --bg-card: #ffffff;
+    --bg-card-hover: #f8fafc;
+    --accent-blue: #2563eb;
+    --accent-cyan: #0891b2;
+    --accent-emerald: #059669;
+    --accent-amber: #d97706;
+    --accent-red: #dc2626;
+    --accent-purple: #7c3aed;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #94a3b8;
+    --border: #e2e8f0;
+    --gradient-brand: linear-gradient(135deg, #2563eb, #0891b2);
+    --gradient-warm: linear-gradient(135deg, #d97706, #dc2626);
+    --gradient-success: linear-gradient(135deg, #059669, #0891b2);
+    --shadow-glow: 0 4px 24px rgba(0, 0, 0, 0.06);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* === SLIDE SYSTEM === */
+  .slide-deck {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+  }
+  .slide {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 80px;
+    opacity: 0;
+    transform: translateX(60px);
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+    overflow-y: auto;
+  }
+  .slide.active {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: all;
+  }
+  .slide.prev {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+
+  /* === NAVIGATION === */
+  .nav-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0; right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 40px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border);
+    z-index: 100;
+  }
+  .nav-bar .progress-dots {
+    display: flex;
+    gap: 8px;
+  }
+  .nav-bar .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+  .nav-bar .dot.active {
+    background: var(--accent-blue);
+    box-shadow: 0 0 10px rgba(37,99,235,0.4);
+    width: 28px;
+    border-radius: 5px;
+  }
+  .nav-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 10px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--accent-blue);
+  }
+  .nav-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+  .slide-counter {
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 1px;
+  }
+
+  /* === TYPOGRAPHY === */
+  .slide-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent-cyan);
+    margin-bottom: 12px;
+  }
+  .slide-title {
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 12px;
+    letter-spacing: -0.5px;
+  }
+  .slide-subtitle {
+    font-size: 18px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    max-width: 700px;
+    margin-bottom: 32px;
+  }
+  .gradient-text {
+    background: var(--gradient-brand);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* === CARDS === */
+  .card-grid {
+    display: grid;
+    gap: 20px;
+    margin-top: 20px;
+  }
+  .card-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+  .card-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .card-grid.cols-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    transition: all 0.3s;
+  }
+  .card:hover {
+    border-color: rgba(59,130,246,0.3);
+    box-shadow: var(--shadow-glow);
+    transform: translateY(-2px);
+  }
+  .card-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 16px;
+    background: rgba(37,99,235,0.08);
+  }
+  .card h3 {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+  }
+  .card p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* === BADGES === */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .badge-success { background: rgba(5,150,105,0.1); color: #059669; }
+  .badge-warning { background: rgba(217,119,6,0.1); color: #b45309; }
+  .badge-danger  { background: rgba(220,38,38,0.1); color: #dc2626; }
+  .badge-info    { background: rgba(37,99,235,0.1); color: #2563eb; }
+
+  /* === TABLE === */
+  .data-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-top: 16px;
+    font-size: 14px;
+  }
+  .data-table th {
+    text-align: left;
+    padding: 14px 18px;
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table th:first-child { border-radius: 12px 0 0 0; }
+  .data-table th:last-child { border-radius: 0 12px 0 0; }
+  .data-table td {
+    padding: 14px 18px;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+  }
+  .data-table tr:last-child td:first-child { border-radius: 0 0 0 12px; }
+  .data-table tr:last-child td:last-child { border-radius: 0 0 12px 0; }
+  .data-table td strong { color: var(--text-primary); }
+
+  /* === TIMELINE === */
+  .timeline {
+    display: flex;
+    gap: 0;
+    margin-top: 20px;
+    position: relative;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    top: 24px;
+    left: 0; right: 0;
+    height: 3px;
+    background: var(--border);
+    z-index: 0;
+  }
+  .timeline-item {
+    flex: 1;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+  .timeline-dot {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 14px;
+    font-size: 20px;
+    font-weight: 700;
+    border: 3px solid var(--border);
+    background: var(--bg-primary);
+  }
+  .timeline-dot.done { border-color: var(--accent-emerald); background: rgba(5,150,105,0.08); }
+  .timeline-dot.current { border-color: var(--accent-blue); background: rgba(37,99,235,0.08); box-shadow: 0 0 20px rgba(37,99,235,0.15); }
+  .timeline-dot.pending { border-color: var(--border); }
+  .timeline-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+  .timeline-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* === STAT CARDS === */
+  .stat-row {
+    display: flex;
+    gap: 20px;
+    margin-top: 20px;
+  }
+  .stat-card {
+    flex: 1;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px;
+    text-align: center;
+  }
+  .stat-value {
+    font-size: 36px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .stat-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  /* === CALLOUT === */
+  .callout {
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin-top: 20px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .callout-icon {
+    font-size: 28px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .callout-blue {
+    background: rgba(37,99,235,0.04);
+    border: 1px solid rgba(37,99,235,0.15);
+  }
+  .callout-amber {
+    background: rgba(217,119,6,0.05);
+    border: 1px solid rgba(217,119,6,0.2);
+  }
+  .callout-red {
+    background: rgba(220,38,38,0.04);
+    border: 1px solid rgba(220,38,38,0.15);
+  }
+  .callout h4 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .callout p { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+
+  /* === COVER SLIDE === */
+  .cover-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 70% 30%, rgba(37,99,235,0.06) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 80%, rgba(8,145,178,0.04) 0%, transparent 50%);
+    z-index: -1;
+  }
+  .cover-meta {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-top: 24px;
+    display: flex;
+    gap: 28px;
+  }
+  .cover-meta span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* === LIST ITEMS === */
+  .insight-list {
+    list-style: none;
+    margin-top: 12px;
+  }
+  .insight-list li {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: 15px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+  .insight-list li:last-child { border-bottom: none; }
+  .insight-list .li-icon {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    margin-top: 2px;
+  }
+
+  /* === RISK GRID === */
+  .risk-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    border-left: 4px solid;
+  }
+  .risk-card.high { border-left-color: var(--accent-red); }
+  .risk-card.medium { border-left-color: var(--accent-amber); }
+  .risk-card h4 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .risk-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+  .risk-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+  }
+  .risk-tag.high { background: rgba(220,38,38,0.1); color: #dc2626; }
+  .risk-tag.medium { background: rgba(217,119,6,0.1); color: #b45309; }
+
+  /* Keyboard hint */
+  .kb-hint {
+    position: fixed;
+    top: 20px;
+    right: 40px;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--bg-card);
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    z-index: 100;
+    opacity: 0.7;
+  }
+</style>
+</head>
+<body>
+
+<div class="kb-hint">← → hoặc click để chuyển slide</div>
+
+<div class="slide-deck" id="deck">
+
+  <!-- ======= SLIDE 1: COVER ======= -->
+  <div class="slide active" data-index="0">
+    <div class="cover-bg"></div>
+    <div class="slide-label">Meeting Ban Lãnh Đạo</div>
+    <h1 class="slide-title" style="font-size: 52px;">
+      Báo cáo Tiến độ<br><span class="gradient-text">Dự án App 247</span>
+    </h1>
+    <p class="slide-subtitle">
+      Tổng quan hệ thống, đánh giá kiểm thử, nhân sự CSKH,<br>và đề xuất kế hoạch Go-Live tháng 4/2026.
+    </p>
+    <div class="cover-meta">
+      <span>📅 18/03/2026</span>
+      <span>👤 Tuyết Chinh</span>
+      <span>🏢 Dự án 247 — DSS</span>
+    </div>
+  </div>
+
+  <!-- ======= SLIDE 2: TỔNG QUAN HỆ THỐNG ======= -->
+  <div class="slide" data-index="1">
+    <div class="slide-label">Đánh giá hệ thống</div>
+    <h2 class="slide-title" style="font-size: 36px;">Tình trạng hệ thống <span class="gradient-text">App 247</span></h2>
+    <p class="slide-subtitle" style="font-size: 16px;">Kết quả kiểm thử cho thấy logic hệ thống hoạt động đúng theo thiết kế ban đầu.</p>
+
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="stat-value" style="color: var(--accent-emerald);">✓</div>
+        <div class="stat-label">Logic hệ thống<br><strong style="color: var(--accent-emerald);">Chạy đúng</strong></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color: var(--accent-emerald);">✓</div>
+        <div class="stat-label">Bug phát sinh<br><strong style="color: var(--accent-emerald);">Đã fix ngay</strong></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color: var(--accent-amber);">⚠</div>
+        <div class="stat-label">Thanh toán thật<br><strong style="color: var(--accent-amber);">Chưa test</strong></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color: var(--accent-blue);">⏳</div>
+        <div class="stat-label">Pháp lý<br><strong style="color: var(--accent-blue);">Đang bổ sung</strong></div>
+      </div>
+    </div>
+
+    <div class="callout callout-blue" style="margin-top: 28px;">
+      <div class="callout-icon">💡</div>
+      <div>
+        <h4>Nguyên nhân bug:</h4>
+        <p>Các lỗi phát sinh do <strong>dữ liệu cũ bị trùng lặp và chưa khóa hết</strong>, gây conflict — không phải lỗi logic hệ thống. Tất cả đã được Dev xử lý ngay trong buổi test.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= SLIDE 3: VẤN ĐỀ ĐỊNH VỊ ======= -->
+  <div class="slide" data-index="2">
+    <div class="slide-label">Sự cố quan trọng</div>
+    <h2 class="slide-title" style="font-size: 34px;">Sai lệch định vị & <span style="color: var(--accent-amber);">phân bổ đơn hàng</span></h2>
+
+    <div class="card-grid cols-2" style="margin-top: 16px;">
+      <div class="card" style="border-left: 4px solid var(--accent-red);">
+        <h3 style="color: var(--accent-red); font-size: 14px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px;">Thực trạng</h3>
+        <p>Khách hàng thuộc <strong style="color: var(--text-primary);">"Phường Hiệp Bình"</strong> (tên hành chính mới), nhưng đại lý chọn theo thói quen cũ <strong style="color: var(--text-primary);">"Phường Thủ Đức"</strong>.</p>
+        <p style="margin-top: 10px;">→ Hệ thống <strong style="color: var(--accent-red);">bỏ qua 2 thợ</strong> ở gần, đẩy đơn cho thợ ở xa.</p>
+      </div>
+      <div class="card" style="border-left: 4px solid var(--accent-blue);">
+        <h3 style="color: var(--accent-blue); font-size: 14px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px;">Nguyên nhân</h3>
+        <p>Thuật toán dùng <strong style="color: var(--text-primary);">bộ lọc cứng theo tên Phường</strong> trước, rồi mới tính khoảng cách.</p>
+        <p style="margin-top: 10px;">Độ lệch dữ liệu giữa <strong style="color: var(--text-primary);">Google Map</strong> (chưa cập nhật sáp nhập) và bản đồ <strong style="color: var(--text-primary);">Asian Check</strong>.</p>
+      </div>
+    </div>
+
+    <div class="callout callout-amber" style="margin-top: 20px;">
+      <div class="callout-icon">⚡</div>
+      <div>
+        <h4>Phương án đã chốt</h4>
+        <p><strong>Không sửa code</strong> — logic hệ thống chạy đúng với dữ liệu đầu vào. Biện pháp tạm: <strong>đại lý/admin kiểm tra kỹ</strong>, gọi xác nhận khách hàng, chấp nhận tỷ lệ sai số. Tiếp tục nghiên cứu giải pháp tối ưu sau.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= SLIDE 4: CÔNG VIỆC ĐANG TRIỂN KHAI ======= -->
+  <div class="slide" data-index="3">
+    <div class="slide-label">Tiến độ công việc</div>
+    <h2 class="slide-title" style="font-size: 36px;">Đang <span class="gradient-text">triển khai</span></h2>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 40%;">Hạng mục</th>
+          <th style="width: 20%;">Trạng thái</th>
+          <th>Ghi chú</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Quy trình đối soát thanh toán</strong></td>
+          <td><span class="badge badge-warning">🔄 Đang làm</span></td>
+          <td>Cần hoàn tất trước khi deploy bản thanh toán thật</td>
+        </tr>
+        <tr>
+          <td><strong>Test thanh toán tiền thật</strong></td>
+          <td><span class="badge badge-danger">⏳ Chưa test</span></td>
+          <td>Chờ hoàn tất quy trình đối soát</td>
+        </tr>
+        <tr>
+          <td><strong>Tài liệu pháp lý (ERL)</strong></td>
+          <td><span class="badge badge-warning">🔄 Đang làm</span></td>
+          <td>Đã review & phản hồi lần 1. ERL đang triển khai</td>
+        </tr>
+        <tr>
+          <td><strong>Gửi tài liệu đối soát cho KT (chị Tám)</strong></td>
+          <td><span class="badge badge-warning">🔄 Đang làm</span></td>
+          <td>Đã gửi link, đang chờ sắp lịch họp</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ======= SLIDE 5: NHÂN SỰ CSKH ======= -->
+  <div class="slide" data-index="4">
+    <div class="slide-label">Nhân sự vận hành</div>
+    <h2 class="slide-title" style="font-size: 36px;">Team CSKH <span class="gradient-text">giai đoạn đầu</span></h2>
+    <p class="slide-subtitle" style="font-size: 15px;">4 nhân sự kiêm nhiệm từ DSS — anh Sơn báo cáo. Theo chỉ đạo anh Minh để giảm chi phí giai đoạn đầu.</p>
+
+    <div class="card-grid cols-4">
+      <div class="card" style="text-align: center;">
+        <div class="card-icon" style="margin: 0 auto 14px; background: rgba(5,150,105,0.1); font-weight: 700; color: var(--accent-emerald);">S</div>
+        <h3>Mr Sơn</h3>
+        <p>Kiểm tra đầu vào thợ<br>& Đào tạo</p>
+      </div>
+      <div class="card" style="text-align: center;">
+        <div class="card-icon" style="margin: 0 auto 14px; background: rgba(124,58,237,0.08); font-weight: 700; color: var(--accent-purple);">N</div>
+        <h3>Mr Nghĩa</h3>
+        <p>IT: Tiếp nhận app, server,<br>vận hành hệ thống</p>
+      </div>
+      <div class="card" style="text-align: center;">
+        <div class="card-icon" style="margin: 0 auto 14px; background: rgba(37,99,235,0.08); font-weight: 700; color: var(--accent-blue);">T</div>
+        <h3>Kiều Trường</h3>
+        <p>CSKH vận hành<br>xử lý sự vụ phát sinh</p>
+      </div>
+      <div class="card" style="text-align: center;">
+        <div class="card-icon" style="margin: 0 auto 14px; background: rgba(8,145,178,0.08); font-weight: 700; color: var(--accent-cyan);">A</div>
+        <h3>Ngọc Anh KT</h3>
+        <p>CSKH vận hành<br>xác nhận sau lắp đặt</p>
+      </div>
+    </div>
+
+    <div class="callout callout-amber" style="margin-top: 20px;">
+      <div class="callout-icon">⚠️</div>
+      <div>
+        <h4>Lưu ý quan trọng</h4>
+        <p>Tất cả đều là nhân sự <strong>hiện tại của DSS, làm kiêm nhiệm</strong>. Khi app vận hành chính thức & có nhiều đơn → sẽ bổ sung hoặc chuyển chuyên trách.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= SLIDE 6: ĐÁNH GIÁ & ĐỀ XUẤT ======= -->
+  <div class="slide" data-index="5">
+    <div class="slide-label">Đánh giá & Đề xuất</div>
+    <h2 class="slide-title" style="font-size: 34px;">Đề xuất: <span style="color: var(--accent-emerald);">Soft Launch</span> — không ồ ạt</h2>
+
+    <div class="card-grid cols-2">
+      <div>
+        <h3 style="font-size: 15px; color: var(--accent-emerald); margin-bottom: 14px; letter-spacing: 1px; text-transform: uppercase;">✅ Điều kiện đã có</h3>
+        <ul class="insight-list">
+          <li>
+            <span class="li-icon" style="background: rgba(5,150,105,0.08); color: var(--accent-emerald);">✓</span>
+            <span>Logic hệ thống chạy đúng — tool <strong style="color: var(--text-primary);">hoàn toàn dùng được</strong></span>
+          </li>
+          <li>
+            <span class="li-icon" style="background: rgba(5,150,105,0.08); color: var(--accent-emerald);">✓</span>
+            <span>Test case đơn lẻ & combo nhỏ — hệ thống <strong style="color: var(--text-primary);">xử lý tốt</strong></span>
+          </li>
+          <li>
+            <span class="li-icon" style="background: rgba(5,150,105,0.08); color: var(--accent-emerald);">✓</span>
+            <span>Nhân sự CSKH đã được phân công</span>
+          </li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="font-size: 15px; color: var(--accent-amber); margin-bottom: 14px; letter-spacing: 1px; text-transform: uppercase;">⚠️ Vấn đề cần lưu ý</h3>
+        <ul class="insight-list">
+          <li>
+            <span class="li-icon" style="background: rgba(217,119,6,0.08); color: var(--accent-amber);">!</span>
+            <span><strong style="color: var(--text-primary);">Quy trình nghiệp vụ ẩn dưới</strong> chưa thử nghiệm, kể cả khung sơ khai</span>
+          </li>
+          <li>
+            <span class="li-icon" style="background: rgba(217,119,6,0.08); color: var(--accent-amber);">!</span>
+            <span>Nguồn lực hạn chế — <strong style="color: var(--text-primary);">khó đánh giá hết</strong> mọi trường hợp</span>
+          </li>
+          <li>
+            <span class="li-icon" style="background: rgba(217,119,6,0.08); color: var(--accent-amber);">!</span>
+            <span>Thanh toán thật <strong style="color: var(--text-primary);">chưa test</strong> — chờ quy trình đối soát</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout callout-blue" style="margin-top: 24px;">
+      <div class="callout-icon">🎯</div>
+      <div>
+        <h4>Kết luận</h4>
+        <p>App = Tool → tool OK. Nhưng vấn đề nằm ở <strong>quy trình & nghiệp vụ ẩn phía sau</strong>. Nên ra mắt dạng <strong>"hành lang nội bộ"</strong> tại TP.HCM để thu thập data, case thực tế, hoàn thiện dần quy trình.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= SLIDE 7: TIMELINE ======= -->
+  <div class="slide" data-index="6">
+    <div class="slide-label">Kế hoạch triển khai</div>
+    <h2 class="slide-title" style="font-size: 36px;">Lộ trình <span class="gradient-text">Go-Live</span></h2>
+
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-dot current">📋</div>
+        <div class="timeline-label">Chuẩn bị</div>
+        <div class="timeline-sub">18/03 → 31/03</div>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 8px; padding: 0 10px;">Đối soát, test thanh toán thật, pháp lý</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot pending">🚀</div>
+        <div class="timeline-label">Soft Launch</div>
+        <div class="timeline-sub">Từ 01/04</div>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 8px; padding: 0 10px;">Nội bộ TP.HCM, đơn hạn chế, thu data</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot pending">📊</div>
+        <div class="timeline-label">Đánh giá</div>
+        <div class="timeline-sub">Liên tục</div>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 8px; padding: 0 10px;">Ghi nhận lỗi, tối ưu quy trình, SOP</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot pending">🌐</div>
+        <div class="timeline-label">Mở rộng</div>
+        <div class="timeline-sub">Tùy kết quả</div>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 8px; padding: 0 10px;">Truyền thông, scale theo thực tế</p>
+      </div>
+    </div>
+
+    <div style="margin-top: 40px; text-align: center; padding: 24px; background: var(--bg-card); border-radius: 16px; border: 1px solid rgba(37,99,235,0.15); box-shadow: 0 2px 12px rgba(0,0,0,0.04);">
+      <div style="font-size: 14px; color: var(--text-muted); margin-bottom: 6px;">MỤC TIÊU SOFT LAUNCH</div>
+      <div style="font-size: 28px; font-weight: 800; color: var(--accent-blue);">01 / 04 / 2026</div>
+      <div style="font-size: 14px; color: var(--text-secondary); margin-top: 6px;">Phạm vi: TP. Hồ Chí Minh — Dạng hành lang nội bộ</div>
+    </div>
+  </div>
+
+  <!-- ======= SLIDE 8: RỦI RO ======= -->
+  <div class="slide" data-index="7">
+    <div class="slide-label">Quản lý rủi ro</div>
+    <h2 class="slide-title" style="font-size: 36px;">Rủi ro & <span style="color: var(--accent-amber);">biện pháp</span></h2>
+
+    <div class="card-grid cols-2" style="margin-top: 16px;">
+      <div class="risk-card high">
+        <span class="risk-tag high">CAO</span>
+        <h4>Quy trình đối soát / thanh toán chưa test thật</h4>
+        <p>→ Ưu tiên hoàn tất trước 01/04. Phối hợp chị Tám (KT) chốt quy trình.</p>
+      </div>
+      <div class="risk-card medium">
+        <span class="risk-tag medium">TRUNG BÌNH</span>
+        <h4>Sai lệch địa chỉ hành chính (sáp nhập)</h4>
+        <p>→ Kiểm soát bằng con người. Đại lý/Admin xác nhận kỹ với khách hàng.</p>
+      </div>
+      <div class="risk-card medium">
+        <span class="risk-tag medium">TRUNG BÌNH</span>
+        <h4>CSKH kiêm nhiệm — quá tải khi đơn tăng</h4>
+        <p>→ Theo dõi sát, sẵn sàng bổ sung chuyên trách khi cần.</p>
+      </div>
+      <div class="risk-card medium">
+        <span class="risk-tag medium">TRUNG BÌNH</span>
+        <h4>Thiếu SOP cho tình huống phức tạp</h4>
+        <p>→ Bổ sung dần qua thực tế vận hành giai đoạn soft launch.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= SLIDE 9: KẾT ======= -->
+  <div class="slide" data-index="8">
+    <div class="cover-bg"></div>
+    <div class="slide-label">Tổng kết</div>
+    <h2 class="slide-title" style="font-size: 40px;">
+      Hệ thống <span style="color: var(--accent-emerald);">sẵn sàng</span>.<br>
+      Quy trình cần <span style="color: var(--accent-amber);">hoàn thiện</span>.
+    </h2>
+    <p class="slide-subtitle" style="margin-bottom: 36px;">
+      Đề xuất go-live 01/04/2026 dạng soft launch nội bộ tại TP.HCM.<br>
+      Thu thập data thực tế → hoàn thiện quy trình → mở rộng dần.
+    </p>
+
+    <div class="stat-row" style="max-width: 800px;">
+      <div class="stat-card" style="border-top: 3px solid var(--accent-emerald);">
+        <div style="font-size: 16px; font-weight: 700; color: var(--accent-emerald); margin-bottom: 4px;">01/04</div>
+        <div class="stat-label">Soft Launch</div>
+      </div>
+      <div class="stat-card" style="border-top: 3px solid var(--accent-blue);">
+        <div style="font-size: 16px; font-weight: 700; color: var(--accent-blue); margin-bottom: 4px;">TP.HCM</div>
+        <div class="stat-label">Phạm vi</div>
+      </div>
+      <div class="stat-card" style="border-top: 3px solid var(--accent-cyan);">
+        <div style="font-size: 16px; font-weight: 700; color: var(--accent-cyan); margin-bottom: 4px;">4 người</div>
+        <div class="stat-label">CSKH (kiêm nhiệm)</div>
+      </div>
+      <div class="stat-card" style="border-top: 3px solid var(--accent-purple);">
+        <div style="font-size: 16px; font-weight: 700; color: var(--accent-purple); margin-bottom: 4px;">Nội bộ</div>
+        <div class="stat-label">Không truyền thông ồ ạt</div>
+      </div>
+    </div>
+
+    <div style="margin-top: 44px; color: var(--text-muted); font-size: 14px;">
+      <em>Tuyết Chinh — Meeting BLĐ 18/03/2026</em>
+    </div>
+  </div>
+
+</div>
+
+<!-- NAVIGATION BAR -->
+<div class="nav-bar">
+  <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)" disabled>← Quay lại</button>
+  <div class="progress-dots" id="dots"></div>
+  <div class="slide-counter" id="counter">1 / 9</div>
+  <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Tiếp theo →</button>
+</div>
+
+<script>
+  let current = 0;
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  const dotsContainer = document.getElementById('dots');
+  const counter = document.getElementById('counter');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  // Create dots
+  for (let i = 0; i < total; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.onclick = () => goToSlide(i);
+    dotsContainer.appendChild(dot);
+  }
+
+  function goToSlide(index) {
+    if (index < 0 || index >= total || index === current) return;
+    const prev = current;
+    slides[prev].classList.remove('active');
+    slides[prev].classList.add(index > prev ? 'prev' : '');
+    setTimeout(() => slides[prev].classList.remove('prev'), 500);
+
+    current = index;
+    slides[current].className = 'slide active';
+
+    // Update dots
+    document.querySelectorAll('.dot').forEach((d, i) => {
+      d.className = 'dot' + (i === current ? ' active' : '');
+    });
+
+    counter.textContent = `${current + 1} / ${total}`;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+  }
+
+  function changeSlide(dir) { goToSlide(current + dir); }
+
+  // Keyboard navigation
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); changeSlide(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); changeSlide(-1); }
+    if (e.key === 'Home') { e.preventDefault(); goToSlide(0); }
+    if (e.key === 'End') { e.preventDefault(); goToSlide(total - 1); }
+  });
+</script>
+
+</body>
+</html>
